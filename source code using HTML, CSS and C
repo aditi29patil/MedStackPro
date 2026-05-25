@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedStack Pro | CEEP Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.85);
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --text: #1f2937;
+            --emergency: #f43f5e;
+        }
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        #authScreen { padding: 40px 20px; max-width: 1100px; margin: 0 auto; padding-bottom: 100px; }
+        .hero-section { text-align: center; margin-bottom: 30px; }
+        .hero-section h1 { font-size: 3.5rem; margin-bottom: 10px; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 40px; }
+        .info-card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .info-card h3 { color: var(--primary); margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        .ceep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 40px 0; }
+        .ceep-card { background: var(--glass); backdrop-filter: blur(10px); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1); text-align: center; }
+        .ceep-card i { font-size: 2rem; margin-bottom: 15px; color: var(--primary); }
+        .login-box { background: white; padding: 40px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto; text-align: center; }
+        .credits-box { position: fixed; bottom: 20px; right: 20px; background: var(--glass); backdrop-filter: blur(5px); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.5); font-size: 0.75rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); z-index: 1000; }
+        .credits-box h4 { margin: 0 0 5px 0; color: var(--secondary); font-size: 0.85rem; }
+        .credits-list { list-style: none; padding: 0; margin: 0; line-height: 1.4; }
+        #app { display: none; }
+        .sidebar { width: 300px; background: var(--glass); backdrop-filter: blur(20px); height: 100vh; position: fixed; padding: 30px; border-right: 1px solid rgba(255,255,255,0.3); z-index: 100; }
+        .main-content { margin-left: 320px; padding: 40px; width: calc(100% - 320px); }
+        .stack-area { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 20px; height: 400px; margin-top: 20px; display: flex; flex-direction: column-reverse; padding: 15px; gap: 10px; overflow-y: auto; }
+        .node { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; padding: 12px; border-radius: 12px; font-weight: bold; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2); animation: pushNode 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 0.85rem; }
+        .node.priority-high { background: linear-gradient(90deg, var(--emergency), #fb7185); border: 2px solid white; }
+        @keyframes pushNode { from { transform: scale(0.5) translateY(-50px); opacity: 0; } }
+        .glass-card { background: var(--glass); backdrop-filter: blur(10px); border-radius: 24px; padding: 30px; border: 1px solid rgba(255,255,255,0.5); margin-bottom: 30px; }
+        .btn { padding: 10px 20px; border-radius: 12px; border: none; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .stats-grid { display: flex; gap: 20px; margin-bottom: 25px; }
+        .stat-item { flex: 1; background: white; padding: 15px; border-radius: 15px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-item span { display: block; font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1.5px solid #e2e8f0; border-radius: 12px; outline: none; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 15px; color: #64748b; font-size: 0.85rem; }
+        td { padding: 15px; background: white; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+        td:first-child { border-left: 1px solid #f1f5f9; border-radius: 15px 0 0 15px; }
+        td:last-child { border-right: 1px solid #f1f5f9; border-radius: 0 15px 15px 0; }
+        .priority-badge { background: #ffe4e6; color: var(--emergency); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; }
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .credits-box { position: static; margin: 20px auto; width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="credits-box">
+        <h4>Project Developed By:</h4>
+        <ul class="credits-list">
+            <li><b>Aditi Patil</b> (25251A05T4)</li>
+            <li><b>J. Pranavi</b> (25251A05U5)</li>
+            <li><b>P. Sai Srinidhi</b> (25251A05V7)</li>
+            <li><b>A. Sanjana</b> (25251A05W9)</li>
+            <li><b>M. Varshitha</b> (25251A05Z7)</li>
+        </ul>
+    </div>
+
+    <div id="authScreen">
+        <div class="hero-section">
+            <h1>MedStack Pro</h1>
+            <p>Clinical Record Management & Stack Visualizer</p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3><i class="fas fa-university"></i> About CEEP</h3>
+                <p>This project is part of the <b>C-Cognitive, E-Experimental, E-Experiential, P-Phenomenal</b> framework. It focuses on transforming complex data structure concepts into intuitive solutions.</p>
+            </div>
+            <div class="info-card">
+                <h3><i class="fas fa-code-branch"></i> The Stack Concept</h3>
+                <p>A <b>Stack</b> is a linear data structure (LIFO). In MedStack Pro, we use this to ensure the most recent patient admissions are prioritized for immediate clinical focus.</p>
+            </div>
+        </div>
+
+        <div class="ceep-grid">
+            <div class="ceep-card"><i class="fas fa-calendar-alt"></i><h3>Temporal</h3><p>Automatic date and time stamping.</p></div>
+            <div class="ceep-card"><i class="fas fa-layer-group"></i><h3>LIFO+</h3><p>Visual stack with ID-based persistence.</p></div>
+            <div class="ceep-card"><i class="fas fa-user-shield"></i><h3>Secure</h3><p>Role-based access control.</p></div>
+        </div>
+
+        <div class="login-box">
+            <h3>Portal Authentication</h3>
+            <div id="initialBtns" style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="login('doctor')"><i class="fas fa-user-md"></i> Doctor</button>
+                <button class="btn btn-primary" style="background: var(--secondary);" onclick="showPatientLogin()"><i class="fas fa-user-injured"></i> Patient</button>
+            </div>
+            <div id="patientLoginForm" style="display: none; margin-top: 20px;">
+                <input type="number" id="loginPatientId" placeholder="Enter Your Patient ID">
+                <button class="btn btn-primary" onclick="login('patient')">Access History</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <div class="sidebar">
+            <h2 style="color: var(--primary)"><i class="fas fa-heartbeat"></i> MedStack</h2>
+            <p id="userLabel" style="font-size: 0.9rem; color: #64748b;"></p>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+            <p style="font-weight: 600; color: #64748b; font-size: 0.8rem;">LIVE STACK VIEW</p>
+            <div id="visualStack" class="stack-area"></div>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 20px;" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="main-content">
+            <div class="stats-grid">
+                <div class="stat-item"><label>Total Records</label><span id="statDepth">0</span></div>
+                <div class="stat-item"><label>Emergencies</label><span id="statEmergency" style="color: var(--emergency)">0</span></div>
+                <div class="stat-item"><label>System Time</label><span id="statTime" style="font-size: 1rem; margin-top: 8px;">--:--</span></div>
+            </div>
+
+            <div id="doctorControls">
+                <div class="glass-card">
+                    <h2>Register New Case</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                        <input type="number" id="pId" placeholder="ID">
+                        <input type="text" id="pName" placeholder="Patient Name">
+                        <input type="text" id="pDisease" placeholder="Condition">
+                    </div>
+                    <textarea id="pTreatment" placeholder="Treatment Plan..." style="height: 60px;"></textarea>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <input type="checkbox" id="pPriority" style="width: 18px; height: 18px;">
+                        <label for="pPriority" style="color: var(--emergency); font-weight: bold;">🚨 MARK AS EMERGENCY</label>
+                    </div>
+                    <button class="btn btn-primary" onclick="pushPatient()"><i class="fas fa-plus"></i> Push to Stack</button>
+                </div>
+            </div>
+
+            <div id="editArea" class="glass-card" style="display:none; border: 2px solid var(--primary);">
+                <h3>Updating Record</h3>
+                <textarea id="editTreatmentText" style="height: 80px;"></textarea>
+                <button class="btn btn-accent" onclick="saveEdit()">Save</button>
+                <button class="btn btn-danger" onclick="closeEdit()">Cancel</button>
+            </div>
+
+            <div class="glass-card">
+                <h3>Clinical History</h3>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Patient</th><th>Condition</th><th>Admitted On</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="patientTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PERSISTENCE LOGIC ---
+        // Load from LocalStorage OR use default if empty
+        let patientStack = JSON.parse(localStorage.getItem('medStackData')) || [
+            { id: 101, name: "Arjun Sharma", disease: "Hypertension", treatment: "Stable.", priority: false, date: "29/04/2026", time: "09:00 AM" }
+        ];
+
+        function saveToStorage() {
+            localStorage.setItem('medStackData', JSON.stringify(patientStack));
+        }
+
+        let currentUserRole = '';
+        let currentPatientId = null;
+        let currentlyEditingId = null;
+
+        function showPatientLogin() {
+            document.getElementById('initialBtns').style.display = 'none';
+            document.getElementById('patientLoginForm').style.display = 'block';
+        }
+
+        function login(role) {
+            if (role === 'patient') {
+                const idInput = document.getElementById('loginPatientId').value;
+                const found = patientStack.find(p => p.id == idInput);
+                if (!found) return alert("Patient ID not found! Ask a doctor to register you first.");
+                currentPatientId = idInput;
+            }
+            currentUserRole = role;
+            document.getElementById('authScreen').style.display = 'none';
+            document.querySelector('.credits-box').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            document.getElementById('userLabel').innerText = role === 'doctor' ? "Logged in as: Chief Surgeon" : `Patient Portal: ID #${currentPatientId}`;
+            if(role === 'patient') document.getElementById('doctorControls').style.display = 'none';
+            updateUI();
+        }
+
+        function logout() { location.reload(); }
+
+        function pushPatient() {
+            const id = document.getElementById('pId').value;
+            const name = document.getElementById('pName').value;
+            const isPriority = document.getElementById('pPriority').checked;
+            
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB');
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if(!id || !name) return alert("Please enter ID and Name!");
+            if(patientStack.some(p => p.id == id)) return alert("This ID is already registered!");
+
+            const newPatient = { 
+                id, name, 
+                disease: document.getElementById('pDisease').value || "General Checkup", 
+                treatment: document.getElementById('pTreatment').value || "Observation", 
+                priority: isPriority,
+                date: dateStr,
+                time: timeStr
+            };
+
+            patientStack.push(newPatient);
+            saveToStorage(); // Save to browser memory
+            updateUI();
+            clearInputs();
+        }
+
+        function popPatientById(id) {
+            if(!confirm("Are you sure you want to discharge this patient?")) return;
+            patientStack = patientStack.filter(p => p.id != id);
+            saveToStorage(); // Update browser memory
+            updateUI();
+        }
+
+        function updateUI() {
+            const tbody = document.getElementById('patientTableBody');
+            const vStack = document.getElementById('visualStack');
+            tbody.innerHTML = '';
+            vStack.innerHTML = '';
+
+            document.getElementById('statDepth').innerText = patientStack.length;
+            document.getElementById('statEmergency').innerText = patientStack.filter(p => p.priority).length;
+            document.getElementById('statTime').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            const displayData = [...patientStack].reverse();
+            const filtered = currentUserRole === 'doctor' ? displayData : displayData.filter(p => p.id == currentPatientId);
+
+            filtered.forEach(p => {
+                tbody.innerHTML += `<tr>
+                    <td>#${p.id}</td>
+                    <td><b>${p.name}</b> ${p.priority ? '<span class="priority-badge">EMERGENCY</span>' : ''}</td>
+                    <td>${p.disease}</td>
+                    <td>${p.date}<br><small>${p.time}</small></td>
+                    <td>
+                        <button class="btn btn-primary" style="padding:5px 10px" onclick="openEdit(${p.id})">Edit</button>
+                        ${currentUserRole === 'doctor' ? `<button class="btn btn-danger" style="padding:5px 10px; margin-left:5px" onclick="popPatientById(${p.id})">Pop</button>` : ''}
+                    </td>
+                </tr>`;
+
+                const node = document.createElement('div');
+                node.className = `node ${p.priority ? 'priority-high' : ''}`;
+                node.innerHTML = `ID: ${p.id} | ${p.name}`;
+                vStack.appendChild(node);
+            });
+        }
+
+        function openEdit(id) {
+            const p = patientStack.find(p => p.id == id);
+            currentlyEditingId = id;
+            document.getElementById('editArea').style.display = 'block';
+            document.getElementById('editTreatmentText').value = p.treatment;
+        }
+
+        function saveEdit() {
+            const index = patientStack.findIndex(p => p.id == currentlyEditingId);
+            patientStack[index].treatment = document.getElementById('editTreatmentText').value;
+            saveToStorage(); // Update browser memory
+            closeEdit();
+            updateUI();
+        }
+
+        function closeEdit() { document.getElementById('editArea').style.display = 'none'; }
+
+        function clearInputs() {
+            ['pId', 'pName', 'pDisease', 'pTreatment'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('pPriority').checked = false;
+        }
+    </script>
+</body>
+</html>
